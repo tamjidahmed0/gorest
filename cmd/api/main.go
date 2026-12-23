@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	// "database/sql"
 	"errors"
 	"fmt"
 	"log"
@@ -10,19 +9,20 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
-
 	"time"
-
 	"github.com/tamjidahmed0/gorest/internal/config"
 	"github.com/tamjidahmed0/gorest/internal/db"
 	"github.com/tamjidahmed0/gorest/internal/handler"
 )
 
 func main() {
+	//Load the env
 	cfg, err := config.Load()
 	if err != nil {
 		log.Fatalf("config load failed: %v", err)
 	}
+
+	//load the postgress Db
 	db, err := db.Connect(cfg.DatabaseURL)
 
 	if err != nil {
@@ -31,10 +31,12 @@ func main() {
 
 	fmt.Println("Database connected.")
 
+	//struct
 	h := &handler.Handler{
 		DB: db,
 	}
 
+	//Register routes
 	routes := handler.RegisterRoutes(h)
 
 	//server configuration
@@ -46,6 +48,7 @@ func main() {
 		IdleTimeout:  60 * time.Second,
 	}
 
+	//goroutines
 	go func() {
 		log.Println("Server listening on http://localhost:4000")
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
