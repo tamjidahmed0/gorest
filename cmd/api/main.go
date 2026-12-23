@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	// "database/sql"
 	"errors"
 	"fmt"
 	"log"
@@ -22,8 +23,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("config load failed: %v", err)
 	}
-	db , err := db.Connect(cfg.DatabaseURL)
-	
+	db, err := db.Connect(cfg.DatabaseURL)
 
 	if err != nil {
 		log.Fatalf("main db connect %v", err)
@@ -31,9 +31,13 @@ func main() {
 
 	fmt.Println("Database connected.")
 
+	h := &handler.Handler{
+		DB: db,
+	}
 
-	routes := handler.Registerroutes(db)
+	routes := handler.RegisterRoutes(h)
 
+	//server configuration
 	srv := &http.Server{
 		Addr:         ":4000",
 		Handler:      routes,
@@ -50,7 +54,7 @@ func main() {
 
 	}()
 
-	// ৪. Graceful Shutdown
+	//Graceful Shutdown
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
 	<-quit

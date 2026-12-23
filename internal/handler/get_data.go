@@ -13,8 +13,6 @@ type usersList struct {
 	CreatedAt time.Time `json:"created_at"`
 }
 
-// func (h *Handler)  getUser(db *sql.DB) http.HandlerFunc {
-
 func (h *Handler) getUser(w http.ResponseWriter, r *http.Request) {
 
 	rows, err := h.DB.Query("SELECT id, name, email, created_at FROM users")
@@ -48,5 +46,3 @@ func (h *Handler) getUser(w http.ResponseWriter, r *http.Request) {
 	_ = json.NewEncoder(w).Encode(users)
 
 }
-
-// }
