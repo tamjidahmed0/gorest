@@ -1,9 +1,10 @@
 package handler
 
 import (
-	"encoding/json"
 	"net/http"
 	"time"
+
+	"github.com/gin-gonic/gin"
 )
 
 type usersList struct {
@@ -13,36 +14,29 @@ type usersList struct {
 	CreatedAt time.Time `json:"created_at"`
 }
 
-func (h *Handler) getUser(w http.ResponseWriter, r *http.Request) {
-
-	rows, err := h.DB.Query("SELECT id, name, email, created_at FROM users")
-
+func (h *Handler) getUser(c *gin.Context) {
+	rows, err := h.DB.QueryContext(c.Request.Context(), "SELECT id, name, email, created_at FROM users")
 	if err != nil {
-		http.Error(w, "something wrong from querry", http.StatusInternalServerError)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "something wrong from querry"})
 		return
 	}
 	defer rows.Close()
 
-	users := []usersList{}
+	users := make([]usersList, 0)
 
 	for rows.Next() {
 		var u usersList
 		if err := rows.Scan(&u.ID, &u.Name, &u.Email, &u.CreatedAt); err != nil {
-			http.Error(w, "rows.error", http.StatusInternalServerError)
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "rows.error"})
 			return
 		}
-
 		users = append(users, u)
-
 	}
 
 	if err := rows.Err(); err != nil {
-		http.Error(w, "rows.error", http.StatusInternalServerError)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "rows.error"})
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-
-	_ = json.NewEncoder(w).Encode(users)
-
+	c.JSON(http.StatusOK, users)
 }

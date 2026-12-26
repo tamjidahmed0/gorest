@@ -34,6 +34,7 @@ func main() {
 	//struct
 	h := &handler.Handler{
 		DB: db,
+		Hub: handler.NewHub(),
 	}
 
 	//Register routes
